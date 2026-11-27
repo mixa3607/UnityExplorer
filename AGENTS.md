@@ -314,6 +314,7 @@ MCP Port                         MCP Request Timeout Milliseconds
 MCP RPC Path                     MCP Max Request Body Bytes
 MCP Health Path                  MCP Max Pending Requests
 MCP Auth Token                   MCP Max Requests Per Frame
+MCP Insecure
 MCP Require Token For Health
 ```
 

@@ -37,6 +37,7 @@ namespace UnityExplorer.MCP.Transport
         private string rpcPath;
         private string healthPath;
         private string token;
+        private bool insecure;
         private bool requireTokenForHealth;
         private int requestTimeoutMilliseconds;
         private int maxRequestBodyBytes;
@@ -650,7 +651,7 @@ namespace UnityExplorer.MCP.Transport
 
         private bool IsAuthorized(HttpRequestData request)
         {
-            if (token.Length == 0)
+            if (insecure || token.Length == 0)
                 return true;
 
             string supplied;
@@ -858,6 +859,7 @@ namespace UnityExplorer.MCP.Transport
             rpcPath = Options.RpcPath;
             healthPath = Options.HealthPath;
             token = Options.Token;
+            insecure = Options.Insecure;
             requireTokenForHealth = Options.RequireTokenForHealth;
             requestTimeoutMilliseconds = Options.RequestTimeoutMilliseconds;
             maxRequestBodyBytes = Options.MaxRequestBodyBytes;

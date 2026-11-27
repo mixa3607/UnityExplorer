@@ -26,6 +26,7 @@ namespace UnityExplorer.UI.Panels
         public override bool ShouldSaveActiveState => true;
 
         private Toggle enabledToggle;
+        private Toggle insecureToggle;
         private Toggle readOnlyToggle;
         private Toggle dangerousOperationsToggle;
         private Toggle requestLoggingToggle;
@@ -107,6 +108,12 @@ namespace UnityExplorer.UI.Panels
 
             CreateTransportModeRow();
             CreateTokenRow();
+            CreateToggleRow(
+                "InsecureMcp",
+                "Insecure MCP (disable bearer token requirement)",
+                out insecureToggle,
+                OnInsecureChanged,
+                new Color(1f, 0.55f, 0.4f));
 
             CreateToggleRow("ReadOnly", "Read-only mode (blocks all mutation tools)", out readOnlyToggle, OnReadOnlyChanged);
             CreateToggleRow(
@@ -389,6 +396,7 @@ namespace UnityExplorer.UI.Panels
                 transportModeDropdown.value = IsStreamableHttpMode(McpManager.TransportMode) ? 1 : 0;
                 transportModeDropdown.RefreshShownValue();
                 tokenInput.Text = McpManager.AuthenticationToken;
+                insecureToggle.isOn = McpManager.Insecure;
                 readOnlyToggle.isOn = McpManager.ReadOnly;
                 dangerousOperationsToggle.isOn = McpManager.AllowDangerousOperations;
                 requestLoggingToggle.isOn = McpManager.RequestLoggingEnabled;
@@ -463,6 +471,17 @@ namespace UnityExplorer.UI.Panels
             RefreshAgentConfigText();
         }
 
+        private void OnInsecureChanged(bool value)
+        {
+            McpManager.Insecure = value;
+            McpManager.SaveSettings();
+            RefreshAgentConfigText();
+            RefreshRuntimeState();
+
+            if (McpManager.IsRunning)
+                SetStatus("Insecure MCP " + (value ? "enabled" : "disabled") + ". Restart MCP to apply it.", new Color(1f, 0.75f, 0.3f));
+        }
+
         private void OnReadOnlyChanged(bool value)
         {
             McpManager.ReadOnly = value;
@@ -503,7 +522,8 @@ namespace UnityExplorer.UI.Panels
 
         private void CopyAgentConfig()
         {
-            if (IsBlank(tokenInput?.Text))
+            bool insecure = insecureToggle != null ? insecureToggle.isOn : McpManager.Insecure;
+            if (!insecure && IsBlank(tokenInput?.Text))
             {
                 SetStatus("Generate or enter a token before copying the Agent configuration.", new Color(1f, 0.6f, 0.3f));
                 return;
@@ -512,7 +532,9 @@ namespace UnityExplorer.UI.Panels
             string config = BuildAgentConfig();
             GUIUtility.systemCopyBuffer = config;
             SetStatus(
-                "Sensitive direct MCP config copied. It contains the MCP token; do not paste it into logs, chat, or source control.",
+                insecure
+                    ? "Direct MCP config copied (no authentication header)."
+                    : "Sensitive direct MCP config copied. It contains the MCP token; do not paste it into logs, chat, or source control.",
                 new Color(1f, 0.68f, 0.32f));
         }
 
@@ -528,6 +550,7 @@ namespace UnityExplorer.UI.Panels
             string port = IsBlank(portInput?.Text) ? "17891" : portInput.Text.Trim();
             string token = IsBlank(tokenInput?.Text) ? "<GENERATE_TOKEN_IN_UNITYEXPLORER>" : tokenInput.Text;
             string endpoint = "http://" + address + ":" + port + "/mcp";
+            bool insecure = insecureToggle != null ? insecureToggle.isOn : McpManager.Insecure;
 
             string traeType = IsStreamableHttpSelected() ? "streamableHttp" : "sse";
 
@@ -536,10 +559,17 @@ namespace UnityExplorer.UI.Panels
             json.AppendLine("  \"mcpServers\": {");
             json.AppendLine("    \"unity-explorer\": {");
             json.Append("      \"type\": \"").Append(traeType).AppendLine("\",");
-            json.Append("      \"url\": \"").Append(EscapeJson(endpoint)).AppendLine("\",");
-            json.AppendLine("      \"headers\": {");
-            json.Append("        \"Authorization\": \"Bearer ").Append(EscapeJson(token)).AppendLine("\"");
-            json.AppendLine("      }");
+            if (insecure)
+            {
+                json.Append("      \"url\": \"").Append(EscapeJson(endpoint)).AppendLine("\"");
+            }
+            else
+            {
+                json.Append("      \"url\": \"").Append(EscapeJson(endpoint)).AppendLine("\",");
+                json.AppendLine("      \"headers\": {");
+                json.Append("        \"Authorization\": \"Bearer ").Append(EscapeJson(token)).AppendLine("\"");
+                json.AppendLine("      }");
+            }
             json.AppendLine("    }");
             json.AppendLine("  }");
             json.Append("}");
@@ -601,7 +631,8 @@ namespace UnityExplorer.UI.Panels
                 return;
             }
 
-            if (IsBlank(tokenInput.Text))
+            bool insecure = insecureToggle != null ? insecureToggle.isOn : McpManager.Insecure;
+            if (!insecure && IsBlank(tokenInput.Text))
             {
                 SetStatus("Generate or enter an authentication token before starting MCP.", new Color(1f, 0.5f, 0.35f));
                 return;

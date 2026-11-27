@@ -180,6 +180,12 @@ namespace UnityExplorer.MCP
             set => ConfigManager.MCP_Auth_Token.Value = value ?? string.Empty;
         }
 
+        public static bool Insecure
+        {
+            get => ConfigManager.MCP_Insecure.Value;
+            set => ConfigManager.MCP_Insecure.Value = value;
+        }
+
         public static bool ReadOnly
         {
             get => ConfigManager.MCP_Read_Only.Value;
@@ -329,6 +335,7 @@ namespace UnityExplorer.MCP
                 RpcPath = ConfigManager.MCP_Rpc_Path.Value,
                 HealthPath = ConfigManager.MCP_Health_Path.Value,
                 Token = ConfigManager.MCP_Auth_Token.Value,
+                Insecure = ConfigManager.MCP_Insecure.Value,
                 RequireTokenForHealth = ConfigManager.MCP_Require_Token_For_Health.Value,
                 RequestTimeoutMilliseconds = ConfigManager.MCP_Request_Timeout_Milliseconds.Value,
                 MaxRequestBodyBytes = ConfigManager.MCP_Max_Request_Body_Bytes.Value,
@@ -391,9 +398,9 @@ namespace UnityExplorer.MCP
                 if (transport != null && transport.IsRunning)
                     return true;
 
-                // Never expose the control bridge without authentication, even on loopback.
+                // Never expose the control bridge without authentication unless explicitly configured, even on loopback.
                 // Generate a token lazily so existing installations start safely.
-                if (string.IsNullOrEmpty(ConfigManager.MCP_Auth_Token.Value))
+                if (!ConfigManager.MCP_Insecure.Value && string.IsNullOrEmpty(ConfigManager.MCP_Auth_Token.Value))
                     ConfigManager.MCP_Auth_Token.Value = GenerateAuthenticationToken();
 
                 current = transport;
@@ -545,6 +552,7 @@ namespace UnityExplorer.MCP
             target.RpcPath = configured.RpcPath;
             target.HealthPath = configured.HealthPath;
             target.Token = configured.Token;
+            target.Insecure = configured.Insecure;
             target.RequireTokenForHealth = configured.RequireTokenForHealth;
             target.RequestTimeoutMilliseconds = configured.RequestTimeoutMilliseconds;
             target.MaxRequestBodyBytes = configured.MaxRequestBodyBytes;
@@ -614,6 +622,7 @@ namespace UnityExplorer.MCP
             ConfigManager.MCP_Rpc_Path.OnValueChanged += _ => OnRestartSettingChanged();
             ConfigManager.MCP_Health_Path.OnValueChanged += _ => OnRestartSettingChanged();
             ConfigManager.MCP_Auth_Token.OnValueChanged += _ => OnRestartSettingChanged();
+            ConfigManager.MCP_Insecure.OnValueChanged += _ => OnRestartSettingChanged();
             ConfigManager.MCP_Require_Token_For_Health.OnValueChanged += _ => OnRestartSettingChanged();
             ConfigManager.MCP_Read_Only.OnValueChanged += _ => OnRuntimeSecurityChanged();
             ConfigManager.MCP_Allow_Dangerous_Operations.OnValueChanged += _ => OnRuntimeSecurityChanged();

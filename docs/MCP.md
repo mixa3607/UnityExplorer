@@ -182,7 +182,7 @@ If you genuinely need cross-machine control, keep the bridge on loopback and use
 - A token must never appear in URLs, command lines, stdout, ordinary logs, crash reports, or version control.
 - If you suspect a leak, stop the server, rotate the token, and reconnect clients.
 
-When the token field is empty at startup, the server generates one automatically and writes it back to the configuration.
+When the token field is empty at startup, the server generates one automatically and writes it back to the configuration, unless **MCP Insecure** (`MCP Insecure = true` / **Insecure MCP** in the panel) is enabled to skip bearer token authentication on loopback.
 
 ### 5.3 Read-only mode
 

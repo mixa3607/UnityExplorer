@@ -46,6 +46,7 @@ namespace UnityExplorer.MCP.Transport
             RpcPath = "/mcp";
             HealthPath = "/health";
             Token = string.Empty;
+            Insecure = false;
             RequireTokenForHealth = false;
             RequestTimeoutMilliseconds = 30000;
             MaxRequestBodyBytes = 1024 * 1024;
@@ -58,6 +59,7 @@ namespace UnityExplorer.MCP.Transport
         public string RpcPath { get; set; }
         public string HealthPath { get; set; }
         public string Token { get; set; }
+        public bool Insecure { get; set; }
         public bool RequireTokenForHealth { get; set; }
         public int RequestTimeoutMilliseconds { get; set; }
         public int MaxRequestBodyBytes { get; set; }

@@ -46,6 +46,7 @@ namespace UnityExplorer.Config
         public static ConfigElement<string> MCP_Rpc_Path;
         public static ConfigElement<string> MCP_Health_Path;
         public static ConfigElement<string> MCP_Auth_Token;
+        public static ConfigElement<bool> MCP_Insecure;
         public static ConfigElement<bool> MCP_Require_Token_For_Health;
         public static ConfigElement<bool> MCP_Read_Only;
         public static ConfigElement<bool> MCP_Allow_Dangerous_Operations;
@@ -223,6 +224,10 @@ namespace UnityExplorer.Config
             MCP_Auth_Token = new("MCP Auth Token",
                 "Bearer token required by the MCP HTTP bridge. A secure token is generated automatically when MCP starts if this value is empty.",
                 "");
+
+            MCP_Insecure = new("MCP Insecure",
+                "Allow unauthenticated loopback MCP requests without requiring an Authorization Bearer or X-MCP-Token header.",
+                false);
 
             MCP_Require_Token_For_Health = new("MCP Require Token For Health",
                 "Require the configured MCP bearer token for health-check requests.",
